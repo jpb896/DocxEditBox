@@ -8,8 +8,9 @@ A RichEditBox-style DOCX viewer/editor for WinUI 3 / Windows App SDK, with its o
 
 | Project | Target | Purpose |
 |---|---|---|
-| `DocxEditBox.Core` | net8.0 | Document model, DOCX reader/writer (Open XML SDK, MIT), undo/redo, RichEditBox-style `Document` / `Selection` API. No UI dependencies, so it can be unit-tested anywhere. |
-| `DocxEditBox.WinUI` | net8.0-windows10.0.19041.0 | `DocxEditBox` control: Win2D layout and drawing, caret, selection, keyboard and pointer input, plain-text clipboard. |
+| `src/DocxEditBox.Core` | net8.0 | Document model, DOCX reader/writer (Open XML SDK, MIT), undo/redo, RichEditBox-style `Document` / `Selection` API. No UI dependencies, so it can be unit-tested anywhere. |
+| `src/DocxEditBox.WinUI` | net8.0-windows10.0.19041.0 | `DocxEditBox` control: Win2D layout and drawing, caret, selection, keyboard and pointer input, plain-text clipboard. |
+| `samples/DocxEditBox.Sample` | net8.0-windows10.0.19041.0 | Unpackaged WinUI 3 sample app: open/save .docx, undo/redo, bold/italic/underline, alignment, read-only toggle, status bar. References the two projects above. |
 
 ## Usage guide
 
