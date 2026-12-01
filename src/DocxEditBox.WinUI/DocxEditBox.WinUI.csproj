@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- WinUI 3 / Windows App SDK control: Win2D layout + rendering, keyboard/pointer input. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>DocxEditBox.WinUI</RootNamespace>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <PackageId>DocxEditBox.WinUI</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Floating versions are for the scaffold only. Pin to what you actually use. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.*" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.3.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DocxEditBox.Core\DocxEditBox.Core.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI-free core: document model, DOCX reader/writer, editing + undo, RichEdit-style text API. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>DocxEditBox.Core</RootNamespace>
+    <PackageId>DocxEditBox.Core</PackageId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DocxEditBox.WinUI" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- MIT licensed. Check for the newest 3.x when you restore. -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
+  </ItemGroup>
+
+</Project>

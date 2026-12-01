@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/DocxEditBox.Core/DocxEditBox.Core.csproj" />
+  <Project Path="src/DocxEditBox.WinUI/DocxEditBox.WinUI.csproj" />
+</Solution>
