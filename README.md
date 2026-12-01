@@ -62,5 +62,7 @@ content are kept as opaque one-character objects inside the paragraph.
 ## AI usage
 
 Claude Sonnet 5.5 wrote most of the code in this repository.
-4. TSF/IME support and an `AutomationPeer`.
-5. Drawing layer for shapes/WordArt, with the opaque-run mechanism as the hook.
+
+## License
+
+This project is licensed under the MIT License.
