@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Text;
 using DocxEditBox.Core.Api;
 using DocxEditBox.Core.Model;
 using Microsoft.Graphics.Canvas;
@@ -13,7 +15,6 @@ using Windows.Foundation;
 using Windows.System;
 using Windows.UI;
 using Windows.UI.Core;
-using Windows.UI.Text;
 using Microsoft.UI.Text;
 
 namespace DocxEditBox.WinUI;
@@ -78,7 +79,6 @@ public sealed class DocxEditBox : UserControl
         _scroll.SizeChanged += (_, _) => { _layoutDirty = true; _canvas.Invalidate(); };
 
         KeyDown += OnKeyDown;
-        CharacterReceived += OnCharacterReceived;
         GotFocus += (_, _) => { _caretOn = true; _blink.Start(); _canvas.Invalidate(); };
         LostFocus += (_, _) => { _blink.Stop(); _caretOn = false; _canvas.Invalidate(); };
         _blink.Tick += (_, _) => { _caretOn = !_caretOn; _canvas.Invalidate(); };
@@ -292,14 +292,31 @@ public sealed class DocxEditBox : UserControl
     private static bool IsDown(VirtualKey k) =>
         InputKeyboardSource.GetKeyStateForCurrentThread(k).HasFlag(CoreVirtualKeyStates.Down);
 
-    private void OnCharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs e)
+    // UIElement.CharacterReceived is unreliable in WinUI 3 desktop apps, so text is produced from KeyDown by asking
+    // Win32 what the current keyboard layout would type for this key (handles Shift, CapsLock, AltGr and dead keys).
+    // This does not support IME composition (CJK etc.); that needs a CoreTextEditContext implementation.
+    private static class Native
     {
-        if (IsReadOnly || IsDown(VirtualKey.Control)) return;
-        char c = e.Character;
-        if (c < 32 || c == 127) return;   // Enter / Tab / Backspace are handled in KeyDown
-        Document.Selection.SetText(c.ToString(), "type");
-        _desiredX = null;
-        e.Handled = true;
+        [DllImport("user32.dll")]
+        public static extern IntPtr GetKeyboardLayout(uint idThread);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern int ToUnicodeEx(uint wVirtKey, uint wScanCode, byte[] lpKeyState,
+            [Out] StringBuilder pwszBuff, int cchBuff, uint wFlags, IntPtr dwhkl);
+    }
+
+    private static string TranslateKey(KeyRoutedEventArgs e)
+    {
+        var state = new byte[256];
+        if (IsDown(VirtualKey.Shift)) state[0x10] = 0x80;
+        if (IsDown(VirtualKey.Control)) state[0x11] = 0x80;
+        if (IsDown(VirtualKey.Menu)) state[0x12] = 0x80;
+        if (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.CapitalLock).HasFlag(CoreVirtualKeyStates.Locked))
+            state[0x14] = 0x01;
+
+        var sb = new StringBuilder(8);
+        int n = Native.ToUnicodeEx((uint)e.Key, e.KeyStatus.ScanCode, state, sb, sb.Capacity, 0, Native.GetKeyboardLayout(0));
+        return n > 0 ? sb.ToString(0, n) : "";   // n < 0 is a dead key: the accent combines with the next key
     }
 
     private async void OnKeyDown(object sender, KeyRoutedEventArgs e)
@@ -357,7 +374,19 @@ public sealed class DocxEditBox : UserControl
             case VirtualKey.I when ctrl: if (IsReadOnly) return; sel.ToggleItalic(); break;
             case VirtualKey.U when ctrl: if (IsReadOnly) return; sel.ToggleUnderline(); break;
 
-            default: handled = false; break;
+            default:
+                handled = false;
+                // Plain typing, or AltGr (reported as Ctrl+Alt). Other Ctrl/Alt combinations are shortcuts, not text.
+                if (!IsReadOnly && ctrl == IsDown(VirtualKey.Menu))
+                {
+                    var text = TranslateKey(e);
+                    if (text.Length > 0 && text.All(c => c >= 32 && c != 127))
+                    {
+                        sel.SetText(text, "type");
+                        handled = true;
+                    }
+                }
+                break;
         }
 
         if (!vertical && handled) _desiredX = null;
