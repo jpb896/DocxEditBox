@@ -1,37 +1,30 @@
 # DocxEditBox
 
-A RichEditBox-style DOCX viewer/editor for WinUI 3 / Windows App SDK, with its own document model, layout and rendering
-(so features like WordArt can be added later). **Status: first scaffold. It has not been compiled or run** (written
-without a .NET SDK available), so expect a round of compile fixes, especially around Win2D calls.
+A RichEditBox-style DOCX viewer/editor for WinUI 3 / Windows App SDK, with its own document model, layout and rendering, which allows for feature development flexibility. 
+
+**Status: first scaffold, very early development. Expect things to break.**
 
 ## Projects
 
 | Project | Target | Purpose |
 |---|---|---|
-| `DocxEditBox.Core` | net8.0 | Document model, DOCX reader/writer (Open XML SDK, MIT), undo/redo, RichEdit-style `Document` / `Selection` API. No UI dependencies, so it can be unit-tested anywhere. |
+| `DocxEditBox.Core` | net8.0 | Document model, DOCX reader/writer (Open XML SDK, MIT), undo/redo, RichEditBox-style `Document` / `Selection` API. No UI dependencies, so it can be unit-tested anywhere. |
 | `DocxEditBox.WinUI` | net8.0-windows10.0.19041.0 | `DocxEditBox` control: Win2D layout and drawing, caret, selection, keyboard and pointer input, plain-text clipboard. |
 
-Create the solution yourself:
-
-```
-dotnet new sln -n DocxEditBox
-dotnet sln add src/DocxEditBox.Core src/DocxEditBox.WinUI
-```
-
-## Usage
+## Usage guide
 
 ```xml
 <local:DocxEditBox x:Name="Editor" />
 ```
 
 ```csharp
-Editor.Document.LoadFromFile(path);          // .docx (use IsLegacyDoc to detect .doc, convert first)
+Editor.Document.LoadFromFile(path);          // Assuming your file is a .docx (use IsLegacyDoc to detect whether the file is a .doc, if so, then convert first)
 Editor.Document.Selection.ToggleBold();
 Editor.Document.Selection.ApplyCharacterFormat(new RunFormat { FontSizePt = 14, ColorHex = "C00000" });
 Editor.Document.Selection.ApplyParagraphFormat(new ParagraphFormat { Alignment = ParagraphAlignment.Center });
 Editor.Document.SaveToFile(outPath);
 Editor.TextChanged += ...; Editor.SelectionChanged += ...;
-Editor.IsReadOnly = true;                     // viewer mode
+Editor.IsReadOnly = true;                     // Viewer mode
 ```
 
 ## RichEditBox mapping
@@ -45,9 +38,9 @@ Editor.IsReadOnly = true;                     // viewer mode
 | `Document.Undo / Redo / CanUndo / CanRedo` | same |
 | `TextChanged`, `SelectionChanged`, `IsReadOnly` | same |
 
-Positions are linear character offsets; a paragraph break counts as one character, like RichEdit.
+Positions are linear character offsets; a paragraph break counts as one character, like in a RichEditBox.
 
-## How round-tripping works
+## How it edits
 
 The reader keeps the original package bytes and the original XML of every block. On save, a copy of the package is
 patched: unmodified paragraphs and unsupported blocks (tables, content controls, ...) are written back verbatim;
@@ -55,7 +48,7 @@ edited paragraphs are rebuilt from the model on top of their original paragraph/
 comments, numbering, theme, section properties and so on are never touched. Drawings, fields and similar inline
 content are kept as opaque one-character objects inside the paragraph.
 
-## Known limitations
+## Known limitations, as of this development stage
 
 - Rendering: one continuous page (no pagination), 1in margins, no tables (shown as a placeholder block), no images,
   no list numbering, no first-line/hanging indent drawing, no headers/footers.
@@ -66,10 +59,10 @@ content are kept as opaque one-character objects inside the paragraph.
 - `.doc`: not parsed. Convert to `.docx` first.
 - Undo stores whole-document snapshots (capped at 200); fine for modest documents, to be replaced by deltas later.
 
-## Suggested next steps
+## AI usage
 
-1. Get both projects compiling; add a small WinUI test app and an xUnit project for Core (read/write round trip, edit ops).
-2. Tables and images (read-only first), then list numbering.
-3. Pagination and section page size/margins.
-4. TSF/IME support and an `AutomationPeer`.
-5. Drawing layer for shapes/WordArt, with the opaque-run mechanism as the hook.
+Claude Sonnet 5.5 wrote most of the code in this repository.
+
+## License
+
+This project is licensed under the MIT License.
