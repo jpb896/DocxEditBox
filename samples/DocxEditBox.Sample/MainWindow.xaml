@@ -31,7 +31,7 @@
                                 Checked="OnReadOnlyChanged" Unchecked="OnReadOnlyChanged" />
         </CommandBar>
 
-        <dx:DocxEditBox x:Name="Editor" Grid.Row="1" />
+        <dx:DocxEditBox x:Name="Editor" Grid.Row="1" FocusOnLoad="True" />
 
         <Border Grid.Row="2" Padding="12,4"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">

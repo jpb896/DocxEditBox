@@ -54,6 +54,13 @@ public sealed class DocxEditBox : UserControl
         DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(DocxEditBox), new PropertyMetadata(false));
     public bool IsReadOnly { get => (bool)GetValue(IsReadOnlyProperty); set => SetValue(IsReadOnlyProperty, value); }
 
+    /// <summary>When true, the control takes keyboard focus as soon as it is loaded.</summary>
+    public static readonly DependencyProperty FocusOnLoadProperty =
+        DependencyProperty.Register(nameof(FocusOnLoad), typeof(bool), typeof(DocxEditBox), new PropertyMetadata(false));
+    public bool FocusOnLoad { get => (bool)GetValue(FocusOnLoadProperty); set => SetValue(FocusOnLoadProperty, value); }
+
+    private bool _focused;
+
     public event EventHandler? TextChanged;
     public event EventHandler? SelectionChanged;
 
@@ -61,6 +68,13 @@ public sealed class DocxEditBox : UserControl
     {
         IsTabStop = true;
         UseSystemFocusVisuals = false;
+
+        // CanvasControl and ScrollViewer are Controls and would take focus away from this control on click
+        // (so the caret never showed). Keep focus on DocxEditBox itself.
+        _canvas.IsTabStop = false;
+        _canvas.AllowFocusOnInteraction = false;
+        _scroll.IsTabStop = false;
+        _scroll.AllowFocusOnInteraction = false;
 
         _canvas.ClearColor = Color.FromArgb(255, 225, 225, 225);
         _scroll.Content = _canvas;
@@ -79,8 +93,12 @@ public sealed class DocxEditBox : UserControl
         _scroll.SizeChanged += (_, _) => { _layoutDirty = true; _canvas.Invalidate(); };
 
         KeyDown += OnKeyDown;
-        GotFocus += (_, _) => { _caretOn = true; _blink.Start(); _canvas.Invalidate(); };
-        LostFocus += (_, _) => { _blink.Stop(); _caretOn = false; _canvas.Invalidate(); };
+        GotFocus += (_, _) => { _focused = true; _caretOn = true; _blink.Start(); _canvas.Invalidate(); };
+        LostFocus += (_, _) => { _focused = false; _blink.Stop(); _caretOn = false; _canvas.Invalidate(); };
+        Loaded += (_, _) =>
+        {
+            if (FocusOnLoad) DispatcherQueue.TryEnqueue(() => Focus(FocusState.Programmatic));
+        };
         _blink.Tick += (_, _) => { _caretOn = !_caretOn; _canvas.Invalidate(); };
         Unloaded += (_, _) => { _blink.Stop(); _canvas.RemoveFromVisualTree(); };
 
@@ -216,7 +234,7 @@ public sealed class DocxEditBox : UserControl
             ds.DrawTextLayout(pl.Layout, (float)pl.Left, (float)pl.Top, Colors.Black);
         }
 
-        if (_caretOn && FocusState != FocusState.Unfocused && sel.IsCaret && _layout.Count > 0)
+        if (_caretOn && _focused && sel.IsCaret && _layout.Count > 0)
         {
             var c = CaretRect(sel.ActivePosition);
             ds.FillRectangle((float)c.X, (float)c.Y, 1.5f, (float)c.Height, Colors.Black);
