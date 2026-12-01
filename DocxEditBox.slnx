@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="samples/DocxEditBox.Sample/DocxEditBox.Sample.csproj">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="src/DocxEditBox.Core/DocxEditBox.Core.csproj" />
   <Project Path="src/DocxEditBox.WinUI/DocxEditBox.WinUI.csproj" />
 </Solution>

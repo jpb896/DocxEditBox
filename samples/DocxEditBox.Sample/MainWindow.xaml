@@ -1,0 +1,41 @@
+<Window
+    x:Class="DocxEditBox.Sample.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dx="using:DocxEditBox.WinUI">
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <CommandBar Grid.Row="0" DefaultLabelPosition="Right" IsOpen="False">
+            <AppBarButton Label="Open" Icon="OpenFile" Click="OnOpen" />
+            <AppBarButton Label="Save" Icon="Save" Click="OnSave" />
+            <AppBarButton Label="Save as" Icon="SaveLocal" Click="OnSaveAs" />
+            <AppBarSeparator />
+            <AppBarButton Label="Undo" Icon="Undo" Click="OnUndo" />
+            <AppBarButton Label="Redo" Icon="Redo" Click="OnRedo" />
+            <AppBarSeparator />
+            <AppBarButton Label="Bold" Icon="Bold" Click="OnBold" />
+            <AppBarButton Label="Italic" Icon="Italic" Click="OnItalic" />
+            <AppBarButton Label="Underline" Icon="Underline" Click="OnUnderline" />
+            <AppBarSeparator />
+            <AppBarButton Label="Left" Icon="AlignLeft" Click="OnAlignLeft" />
+            <AppBarButton Label="Center" Icon="AlignCenter" Click="OnAlignCenter" />
+            <AppBarButton Label="Right" Icon="AlignRight" Click="OnAlignRight" />
+            <AppBarSeparator />
+            <AppBarToggleButton x:Name="ReadOnlyToggle" Label="Read-only" Icon="Permissions"
+                                Checked="OnReadOnlyChanged" Unchecked="OnReadOnlyChanged" />
+        </CommandBar>
+
+        <dx:DocxEditBox x:Name="Editor" Grid.Row="1" />
+
+        <Border Grid.Row="2" Padding="12,4"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+            <TextBlock x:Name="StatusText" Style="{StaticResource CaptionTextBlockStyle}" />
+        </Border>
+    </Grid>
+</Window>
