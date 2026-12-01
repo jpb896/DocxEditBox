@@ -59,9 +59,13 @@ content are kept as opaque one-character objects inside the paragraph.
 - `.doc`: not parsed. Convert to `.docx` first.
 - Undo stores whole-document snapshots (capped at 200); fine for modest documents, to be replaced by deltas later.
 
-## AI usage
+## AI/LLM usage
 
-Claude Sonnet 5.5 wrote most of the code in this repository.
+Claude Sonnet 5.5 helped massively with the initial creation of this project (the initial push is almost entirely authored by it). 
+
+Any AI/LLM-assisted commits after the initial push commit are clearly marked with an 'Assisted-by' trailer and the LLM used.
+
+Any AI/LLM-authored PRs/contributions are accepted, given that they follow the same rule regarding 'Assisted-by' as my own commits.
 
 ## License
 
