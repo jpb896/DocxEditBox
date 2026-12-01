@@ -14,6 +14,7 @@ using Windows.System;
 using Windows.UI;
 using Windows.UI.Core;
 using Windows.UI.Text;
+using Microsoft.UI.Text;
 
 namespace DocxEditBox.WinUI;
 
@@ -130,9 +131,9 @@ public sealed class DocxEditBox : UserControl
                 {
                     HorizontalAlignment = pf.Alignment switch
                     {
-                        ParagraphAlignment.Center => CanvasHorizontalAlignment.Center,
-                        ParagraphAlignment.Right => CanvasHorizontalAlignment.Right,
-                        ParagraphAlignment.Justify => CanvasHorizontalAlignment.Justified,
+                        Core.Model.ParagraphAlignment.Center => CanvasHorizontalAlignment.Center,
+                        Core.Model.ParagraphAlignment.Right => CanvasHorizontalAlignment.Right,
+                        Core.Model.ParagraphAlignment.Justify => CanvasHorizontalAlignment.Justified,
                         _ => CanvasHorizontalAlignment.Left,
                     },
                 };
