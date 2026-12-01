@@ -42,7 +42,9 @@ public sealed class DocxDocument
             if (line.Length > 0) p.Runs.Add(new DocRun(line, new RunFormat()));
             blocks.Add(p);
         }
-        Model.Load(blocks, new StyleSheet(), null);
+        // Same defaults the writer puts into a new package (8pt after each paragraph), so the editor matches Word.
+        var styles = new StyleSheet { DefaultPara = new ParagraphFormat { Alignment = ParagraphAlignment.Left, SpaceBeforePt = 0, SpaceAfterPt = 8, LeftIndentPt = 0, FirstLineIndentPt = 0 } };
+        Model.Load(blocks, styles, null);
         Selection.SetRange(0, 0);
     }
 

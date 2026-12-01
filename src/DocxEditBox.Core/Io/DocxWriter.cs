@@ -25,6 +25,7 @@ public static class DocxWriter
         {
             var main = doc.MainDocumentPart ?? doc.AddMainDocumentPart();
             main.Document ??= new Document();
+            if (model.OriginalPackage == null) AddModernDefaults(main);
             var body = main.Document.Body ??= new Body();
 
             var sectPr = body.Elements<SectionProperties>().LastOrDefault()?.CloneNode(true);
@@ -48,6 +49,47 @@ public static class DocxWriter
 
         ms.Position = 0;
         ms.CopyTo(output);
+    }
+
+    /// <summary>
+    /// For documents created from scratch: without a compatibilityMode setting Word treats the file as made by an older
+    /// version ("Compatibility Mode"). Also writes a Normal style and Word's current default font and spacing.
+    /// </summary>
+    private static void AddModernDefaults(MainDocumentPart main)
+    {
+        if (main.DocumentSettingsPart == null)
+        {
+            var settings = main.AddNewPart<DocumentSettingsPart>();
+            settings.Settings = new Settings(
+                new Compatibility(
+                    new CompatibilitySetting
+                    {
+                        Name = CompatSettingNameValues.CompatibilityMode,
+                        Uri = "http://schemas.microsoft.com/office/word",
+                        Val = "15",
+                    }));
+            settings.Settings.Save();
+        }
+
+        if (main.StyleDefinitionsPart == null)
+        {
+            var part = main.AddNewPart<StyleDefinitionsPart>();
+            part.Styles = new Styles(
+                new DocDefaults(
+                    new RunPropertiesDefault(new RunPropertiesBaseStyle(
+                        new RunFonts { Ascii = "Calibri", HighAnsi = "Calibri", EastAsia = "Calibri", ComplexScript = "Calibri" },
+                        new FontSize { Val = "22" },
+                        new FontSizeComplexScript { Val = "22" })),
+                    new ParagraphPropertiesDefault(new ParagraphPropertiesBaseStyle(
+                        new SpacingBetweenLines { After = "160", Line = "259", LineRule = LineSpacingRuleValues.Auto }))),
+                new Style(new StyleName { Val = "Normal" }, new PrimaryStyle())
+                {
+                    Type = StyleValues.Paragraph,
+                    StyleId = "Normal",
+                    Default = true,
+                });
+            part.Styles.Save();
+        }
     }
 
     // ---- paragraphs ------------------------------------------------------------------------
