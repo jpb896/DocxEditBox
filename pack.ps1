@@ -8,5 +8,5 @@ dotnet build src/DocxEditBox.WinUI  -c Release -p:Platform=AnyCPU
 
 New-Item -ItemType Directory -Force artifacts | Out-Null
 # Core first: the WinUI package depends on it.
-nuget pack src/DocxEditBox.Core/DocxEditBox.Core.nuspec    -OutputDirectory artifacts -BasePath src/DocxEditBox.Core
-nuget pack src/DocxEditBox.WinUI/DocxEditBox.WinUI.nuspec  -OutputDirectory artifacts -BasePath src/DocxEditBox.WinUI
+dotnet pack src/DocxEditBox.Core/DocxEditBox.Core.csproj -o artifacts -p:NuspecFile=DocxEditBox.Core.nuspec
+dotnet pack src/DocxEditBox.WinUI/DocxEditBox.WinUI.csproj -o artifacts -p:NuspecFile=DocxEditBox.WinUI.nuspec
